@@ -1,8 +1,8 @@
 # Jaga Gate
 
-Versi: 0.1.0
+Versi: 0.2.0
 
-Game parodi jadi volunteer konser. Lima penonton, satu menit. Seret barang terlarang ke kotak sita, lalu seret gelang ke tangannya.
+Game parodi jadi volunteer konser. Satu menit buat beresin penonton sebanyak mungkin: seret barang terlarang ke kotak sita, lalu seret gelang ke tangannya. Tiap tiga penonton, korlap ganti aturan lewat HT.
 Band dan aturannya karangan.
 
 - Main di lokal: `python3 -m http.server -d public`, buka http://localhost:8000
@@ -12,7 +12,7 @@ Band dan aturannya karangan.
 
 | File | Isi |
 |---|---|
-| `public/game.js` | Aturan main, isi tas, dialog |
+| `public/game.js` | Aturan main, acak isi tas, perubahan aturan, dialog |
 | `public/main.js` | Seret, pegas, alur layar |
 | `public/gambar.js` | Gambar SVG |
 | `public/suara.js` | Suara dan getar |

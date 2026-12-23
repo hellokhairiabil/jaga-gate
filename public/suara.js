@@ -27,7 +27,22 @@ function nada(f, mulai, lama, { tipe = 'square', vol = 0.06, ke = f } = {}) {
   o.start(t)
   o.stop(t + lama)
 }
+// Suara kresek HT.
+function derau(lama, vol) {
+  if (!nyala || !ctx || ctx.state !== 'running') return
+  const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * lama), ctx.sampleRate)
+  const d = buf.getChannelData(0)
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), v = ctx.createGain()
+  s.buffer = buf
+  f.type = 'bandpass'
+  f.frequency.value = 1800
+  v.gain.value = vol
+  s.connect(f).connect(v).connect(ctx.destination)
+  s.start()
+}
 export const BUNYI = {
+  ht: () => { derau(0.18, 0.12); nada(1320, 0.2, 0.09); nada(990, 0.31, 0.14) },
   angkat: () => nada(420, 0, 0.05, { tipe: 'triangle', vol: 0.1, ke: 620 }),
   taruh: () => nada(300, 0, 0.07, { tipe: 'triangle', vol: 0.12, ke: 180 }),
   sita: () => { nada(190, 0, 0.14, { tipe: 'triangle', vol: 0.3, ke: 60 }); nada(900, 0, 0.03, { vol: 0.03 }) },

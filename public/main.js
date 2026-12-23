@@ -75,8 +75,9 @@ function tempat(id) {
     const k = zona.kotak
     return { x: k.x + k.w * (.2 + .3 * (slot % 3)), y: k.y + (slot < 3 ? 34 : 72), s: .6, r: (slot % 2 ? 1 : -1) * 9 }
   }
-  const tas = game.sekarang().tas, [px, py, r] = RUMAH[tas.length][tas.indexOf(id)], m = zona.meja
-  return { x: m.x + m.w * px, y: m.y + (m.h - 14) * py, s: Math.min(1, m.h / 190), r }
+  const tas = game.state.p.tas, [px, py, r] = RUMAH[tas.length][tas.indexOf(id)], m = zona.meja
+  const bawah = game.state.ubahan.length ? 44 : 14 // sisain tempat buat chip aturan
+  return { x: m.x + m.w * px, y: m.y + (m.h - bawah) * py, s: Math.min(1, m.h / 190), r }
 }
 const rumahGelang = () => ({ x: zona.rak.x + zona.rak.w / 2, y: zona.rak.y + zona.rak.h / 2 + GESER_RAK, s: 1, r: -8 })
 const pulang = (id) => Object.assign(benda.get(id).tuju, tempat(id))
@@ -241,7 +242,7 @@ function daftar(ids) {
 }
 
 function pasangGelang() {
-  const p = game.sekarang()
+  const p = game.state.p
   const hasil = game.gelang()
   if (!hasil) return
   stage.dataset.fase = 'respon'
@@ -253,9 +254,9 @@ function pasangGelang() {
     $('orang').innerHTML = orang(p.nama, hasil.salahSita.length ? 'kesal' : 'senang') + '<i class="pakai"></i>'
     gelang.loncat({ ...rumahGelang(), s: 0 })
     gelang.tuju.s = 1
-  }, tenang.matches ? 0 : 150)
+  }, tenang.matches ? 0 : 120)
   nanti(() => {
-    titik(hasil.bersih ? 'bersih' : 'salah')
+    skor()
     if (hasil.salahSita.length) {
       bilang(`Loh, ${daftar(hasil.salahSita)} kan boleh!`)
       BUNYI.protes()
@@ -268,18 +269,18 @@ function pasangGelang() {
       getar([60, 40, 60])
       stage.classList.add('guncang')
     }
-  }, 420)
+  }, 280)
   nanti(() => {
     $('orang').classList.add('pergi')
     for (const b of benda.values()) b.el.classList.add('pergi')
     bilang('')
     $('korlap').textContent = ''
     stage.classList.remove('guncang')
-  }, hasil.bersih ? 1500 : 2700)
+  }, hasil.bersih ? 850 : 2300)
   nanti(() => {
-    game.lanjut()
-    game.state.fase === 'hasil' ? tampilHasil() : datang()
-  }, hasil.bersih ? 1760 : 2960)
+    const u = game.lanjut()
+    u ? tampilHt(u) : datang()
+  }, hasil.bersih ? 1100 : 2560)
 }
 
 // ---------- Tampilan ----------
@@ -295,15 +296,45 @@ function petunjuk() {
   const s = game.state
   $('petunjuk').textContent = s.ke > 0 ? '' : s.sita.size ? 'Udah beres? Seret gelang ke tangannya' : 'Seret yang dilarang ke kotak sita'
 }
-const titik = (kelas) => { $('urutan').children[game.state.ke].className = kelas }
+const skor = () => { $('skor').innerHTML = `Beres <b>${game.state.beres}</b>` }
 
-function datang() {
-  const p = game.sekarang()
-  stage.dataset.fase = 'cek'
+function renderAturan() {
+  const { aturan, ubahan } = game.state
+  const baru = new Set(ubahan.map((u) => u.id))
+  const isi = (d) => Object.keys(BARANG).filter((id) => aturan[id] === d)
+    .map((id) => `<li data-id="${id}"${baru.has(id) ? ' class="baru"' : ''}>${GAMBAR[id]}${BARANG[id].nama}</li>`).join('')
+  for (const el of document.querySelectorAll('.aturan'))
+    el.innerHTML = `<h3 class="x">Dilarang masuk</h3><ul class="x">${isi(true)}</ul><h3 class="v">Boleh masuk</h3><ul class="v">${isi(false)}</ul>`
+  $('ubahan').innerHTML = ubahan.map((u) => `<li class="${u.dilarang ? 'x' : 'v'}" aria-label="${BARANG[u.id].nama} sekarang ${u.dilarang ? 'dilarang' : 'boleh'}">${GAMBAR[u.id]}<b aria-hidden="true">${u.dilarang ? '✗' : '✓'}</b></li>`).join('')
+}
+
+const kosongkanMeja = () => {
   $('barang').textContent = ''
   benda.clear()
   slotKotak = []
-  titik('kini')
+}
+
+function tampilHt(u) {
+  batalSeret()
+  kosongkanMeja()
+  stage.dataset.fase = 'ht'
+  renderAturan()
+  $('ht-teks').textContent = u.teks
+  $('ht-ikon').innerHTML = `${GAMBAR[u.id]}<b class="${u.dilarang ? 'x' : 'v'}">${u.dilarang ? 'Dilarang' : 'Boleh'}</b>`
+  // Jeda bentar biar nggak kepencet pas jari masih ngebut.
+  const tombol = $('ht-siap')
+  tombol.disabled = true
+  $('ht').hidden = false
+  nanti(() => { tombol.disabled = false; tombol.focus() }, 450)
+  BUNYI.ht()
+  getar([30, 60, 30])
+}
+
+function datang() {
+  const p = game.state.p
+  stage.dataset.fase = 'cek'
+  stage.dataset.ke = game.state.ke
+  kosongkanMeja()
   const o = $('orang')
   o.classList.remove('pergi')
   o.classList.add('antri')
@@ -325,9 +356,10 @@ function mulai() {
   bersihkanJeda()
   siapkanSuara()
   game.mulai()
-  $('layar-mulai').hidden = $('layar-hasil').hidden = true
+  $('layar-mulai').hidden = $('layar-hasil').hidden = $('ht').hidden = true
   $('korlap').textContent = ''
-  $('urutan').innerHTML = '<li></li>'.repeat(game.total)
+  skor()
+  renderAturan()
   stage.classList.remove('guncang')
   ukur()
   gelang.loncat(rumahGelang())
@@ -335,33 +367,53 @@ function mulai() {
 }
 
 const AKHIR = {
-  bersih: ['Korlap bengong', () => 'Lima penonton, nol salah. Besok kamu yang jadi korlap.'],
-  lumayan: ['Lumayan, Kak', () => 'Ada yang meleset dikit. Shift besok masih dipanggil.'],
-  kacau: ['Dipindah ke parkiran', () => 'Mulai besok kamu jaga motor.'],
-  telat: ['Gate jebol', (s) => `Antreannya nggak sabar. ${game.total - s.ke} penonton masuk tanpa dicek.`],
+  legenda: ['Korlap bengong', 'Besok kamu yang jadi korlap.'],
+  teladan: ['Volunteer teladan', 'Korlap mulai hafal nama kamu.'],
+  lumayan: ['Lumayan, Kak', 'Shift besok masih dipanggil.'],
+  parkir: ['Dipindah ke parkiran', 'Mulai besok kamu jaga motor.'],
+}
+function catatRekor(n) {
+  let lama = 0
+  try {
+    lama = Number(localStorage.getItem('jaga-gate:rekor')) || 0
+    if (n > lama) localStorage.setItem('jaga-gate:rekor', n)
+  } catch {}
+  return { lama, baru: n > lama }
+}
+function barisIkon(judul, ids) {
+  if (!ids.length) return ''
+  const n = {}
+  for (const id of ids) n[id] = (n[id] ?? 0) + 1
+  return `<div><h3>${judul}</h3><div class="ikon">${Object.entries(n)
+    .map(([id, c]) => `<span role="img" aria-label="${BARANG[id].nama}, ${c} kali">${GAMBAR[id]}${c > 1 ? `<b>×${c}</b>` : ''}</span>`).join('')}</div></div>`
 }
 function tampilHasil() {
   batalSeret()
   bersihkanJeda()
   if ($('aturan').open) $('aturan').close()
+  $('ht').hidden = true
   const s = game.state, akhir = game.akhir(), [judul, isi] = AKHIR[akhir]
+  const rekor = catatRekor(s.beres)
   stage.dataset.fase = 'hasil'
   stage.dataset.akhir = akhir
   $('judul-hasil').textContent = judul
-  $('isi-hasil').textContent = isi(s)
-  const baris = (t, ids) => ids.length ? `<div><h3>${t}</h3><div class="ikon">${ids.map((id) => GAMBAR[id]).join('')}</div></div>` : ''
-  $('rincian').innerHTML = `<p>Beres tanpa salah: ${s.bersih} dari ${game.total} penonton</p>
-    ${baris('Lolos, padahal dilarang', s.lolos)}${baris('Kesita, padahal boleh', s.salahSita)}`
+  $('isi-hasil').textContent = isi
+  $('rincian').innerHTML = `<p class="skor-akhir">${s.beres} penonton beres</p>
+    <p>${rekor.baru ? 'Rekor baru!' : `Rekor kamu: ${rekor.lama}`}</p>
+    ${barisIkon('Lolos, padahal dilarang', s.lolos)}${barisIkon('Kesita, padahal boleh', s.salahSita)}`
   $('layar-hasil').hidden = false
   $('judul-hasil').focus()
-  akhir === 'bersih' || akhir === 'lumayan' ? BUNYI.menang() : BUNYI.kalah()
+  akhir === 'parkir' ? BUNYI.kalah() : BUNYI.menang()
 }
 
-const papan = (dilarang) => Object.entries(BARANG).filter(([, b]) => b.dilarang === dilarang)
-  .map(([id, b]) => `<li>${GAMBAR[id]}${b.nama}</li>`).join('')
-for (const el of document.querySelectorAll('.aturan'))
-  el.innerHTML = `<h3 class="x">Dilarang masuk</h3><ul>${papan(true)}</ul><h3 class="v">Boleh masuk</h3><ul class="empat">${papan(false)}</ul>`
-
+renderAturan()
+$('ht-korlap').innerHTML = orang('Korlap')
+$('ht-siap').onclick = () => {
+  if (game.state.fase !== 'ht') return
+  game.siap()
+  $('ht').hidden = true
+  datang()
+}
 $('kerumunan').innerHTML = kerumunan()
 $('bibir').textContent = 'Kotak sita'
 $('mulai').onclick = mulai

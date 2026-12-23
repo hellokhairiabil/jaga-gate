@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jaga Gate</title>
-<meta name="description" content="Kamu volunteer konser. Lima penonton, satu menit. Sita yang dilarang, gelangin yang lolos.">
+<meta name="description" content="Satu menit jadi volunteer gate konser. Sita yang dilarang, gelangin yang lolos, awas korlap ganti aturan.">
 <meta property="og:title" content="Jaga Gate">
-<meta property="og:description" content="Kamu volunteer konser. Lima penonton, satu menit. Sita yang dilarang, gelangin yang lolos.">
+<meta property="og:description" content="Satu menit jadi volunteer gate konser. Sita yang dilarang, gelangin yang lolos, awas korlap ganti aturan.">
 <meta name="theme-color" content="#e4342b">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect y='9' width='32' height='14' rx='2' fill='%23ff5fa2' stroke='%2314213d' stroke-width='3'/></svg>">
 <link rel="preload" href="font/lilita.woff2" as="font" type="font/woff2" crossorigin>
@@ -15,7 +15,7 @@
 <body>
 <main id="stage" data-fase="mulai">
   <header class="atas">
-    <ol id="urutan" aria-label="Penonton"></ol>
+    <p id="skor">Beres <b>0</b></p>
     <button id="suara" class="kecil" aria-pressed="true">Suara: nyala</button>
     <button id="intip" class="kecil">Aturan</button>
   </header>
@@ -33,6 +33,7 @@
 
   <section id="meja" aria-label="Meja cek tas">
     <p id="petunjuk"></p>
+    <ul id="ubahan" aria-label="Aturan yang berubah"></ul>
   </section>
 
   <section class="bawah">
@@ -45,11 +46,21 @@
   <div id="bibir" aria-hidden="true"></div>
   <div id="korlap" aria-live="assertive"></div>
 
+  <div id="ht" role="alertdialog" aria-labelledby="ht-judul" aria-describedby="ht-teks" hidden>
+    <div class="papan">
+      <p id="ht-judul">HT dari korlap</p>
+      <div id="ht-korlap"></div>
+      <p id="ht-teks"></p>
+      <div id="ht-ikon"></div>
+      <button id="ht-siap" class="besar">Siap!</button>
+    </div>
+  </div>
+
   <section id="layar-mulai" class="layar">
     <div class="papan">
       <h1>Jaga Gate</h1>
       <p class="tur">Konser Galon Miring, Tur Isi Ulang</p>
-      <p>Seret barang terlarang ke kotak sita. Kalau tasnya udah beres, seret gelang ke tangannya.</p>
+      <p>Seret yang dilarang ke kotak sita, lalu gelang ke tangannya. Beresin sebanyak mungkin. Korlap suka ganti aturan.</p>
       <div class="aturan"></div>
       <button id="mulai" class="besar">Buka gate</button>
       <p class="catatan">Parodi. Band dan aturannya karangan.</p>

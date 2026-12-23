@@ -43,6 +43,9 @@ const ORANG = {
   Rara: { kulit: '#d99e6f', baju: '#7a4fd0', rambut: '#1fa08c', gaya: 'jilbab' },
   Bimo: { kulit: '#b87a4a', baju: '#ff8a3c', rambut: '#1b1420', gaya: 'kribo' },
   Sasa: { kulit: '#f0c19b', baju: '#e9f0fb', rambut: '#8a3b2a', gaya: 'cepol' },
+  Wulan: { kulit: '#e8b48a', baju: '#2bb3a3', rambut: '#e4342b', gaya: 'jilbab' },
+  Kevin: { kulit: '#f0c19b', baju: '#3a86ff', rambut: '#c9771e', gaya: 'kribo' },
+  Tio: { kulit: '#a86b45', baju: '#ffd23f', rambut: '#14213d', gaya: 'cepol' },
   Korlap: { kulit: '#c08552', baju: '#ff6b1a', rambut: '#14213d', gaya: 'topi' },
 }
 
