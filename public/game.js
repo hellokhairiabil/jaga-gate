@@ -37,6 +37,7 @@ export const PERUBAHAN = [
 
 export const DURASI = 60_000
 export const TIAP = 3 // ganti aturan tiap sekian penonton
+export const DENDA = 3_000 // potongan waktu per penonton yang salah, biar nggak bisa di-skip
 
 export const aturanAwal = () => Object.fromEntries(Object.entries(BARANG).map(([id, b]) => [id, b.dilarang]))
 
@@ -113,12 +114,17 @@ export function buatGame({ durasi = DURASI, acak = Math.random } = {}) {
       s.salahSita.push(...salahSita)
       const bersih = !lolos.length && !salahSita.length
       if (bersih) s.beres++
+      else s.sisa = Math.max(0, s.sisa - DENDA)
       s.fase = 'respon'
       return { bersih, lolos, salahSita }
     },
     // Balikin pengumuman HT kalau aturannya berubah.
     lanjut() {
       if (s.fase !== 'respon') return null
+      if (s.sisa === 0) { // keabisan gara-gara potongan
+        s.fase = 'hasil'
+        return null
+      }
       s.ke++
       s.sita = new Set()
       const u = s.ke % TIAP === 0 ? ubahAturan() : null

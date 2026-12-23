@@ -1,4 +1,4 @@
-import { BARANG, DURASI, buatGame } from './game.js'
+import { BARANG, DURASI, buatGame, DENDA } from './game.js'
 import { GAMBAR, GELANG, kerumunan, orang } from './gambar.js'
 import { BUNYI, getar, setSuara, siapkanSuara, suaraNyala } from './suara.js'
 
@@ -268,6 +268,7 @@ function pasangGelang() {
     if (!hasil.bersih) {
       getar([60, 40, 60])
       stage.classList.add('guncang')
+      $('denda').textContent = `-${DENDA / 1000} detik`
     }
   }, 280)
   nanti(() => {
@@ -275,10 +276,12 @@ function pasangGelang() {
     for (const b of benda.values()) b.el.classList.add('pergi')
     bilang('')
     $('korlap').textContent = ''
+    $('denda').textContent = ''
     stage.classList.remove('guncang')
   }, hasil.bersih ? 850 : 2300)
   nanti(() => {
     const u = game.lanjut()
+    if (game.state.fase === 'hasil') return tampilHasil()
     u ? tampilHt(u) : datang()
   }, hasil.bersih ? 1100 : 2560)
 }
@@ -357,7 +360,7 @@ function mulai() {
   siapkanSuara()
   game.mulai()
   $('layar-mulai').hidden = $('layar-hasil').hidden = $('ht').hidden = true
-  $('korlap').textContent = ''
+  $('korlap').textContent = $('denda').textContent = ''
   skor()
   renderAturan()
   stage.classList.remove('guncang')

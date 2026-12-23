@@ -1,8 +1,8 @@
 # Jaga Gate
 
-Versi: 0.2.0
+Versi: 0.2.1
 
-Game parodi jadi volunteer konser. Satu menit buat beresin penonton sebanyak mungkin: seret barang terlarang ke kotak sita, lalu seret gelang ke tangannya. Tiap tiga penonton, korlap ganti aturan lewat HT.
+Game parodi jadi volunteer konser. Satu menit buat beresin penonton sebanyak mungkin: seret barang terlarang ke kotak sita, lalu seret gelang ke tangannya. Penonton yang salah motong 3 detik. Tiap tiga penonton, korlap ganti aturan lewat HT.
 Band dan aturannya karangan.
 
 - Main di lokal: `python3 -m http.server -d public`, buka http://localhost:8000

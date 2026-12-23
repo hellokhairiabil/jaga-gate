@@ -210,19 +210,34 @@ with sync_playwright() as p:
     larang = dilarang(pg)
     boleh = [i for i in tas(pg) if i not in larang][0]
     seret(pg, B(boleh), "#kotak")
+    sebelum = int(pg.inner_text("#detik"))
     pasang(pg)
     pg.wait_for_timeout(500)
+    assert sebelum - int(pg.inner_text("#detik")) >= 3, "waktu nggak kepotong"
+    expect(pg.locator("#denda")).to_have_text("-3 detik")
     teks = pg.inner_text("#korlap") + " | " + pg.inner_text("#bubble")
     assert "bisa lolos" in teks and "kan boleh" in teks, teks
     shot(pg, "7-korlap")
     lanjut(pg, 1)
+    expect(pg.locator("#denda")).to_have_text("")
     expect(pg.locator("#layar-hasil")).to_be_visible(timeout=20000)
     rincian = pg.inner_text("#rincian")
     assert "0 penonton beres" in rincian and "Rekor kamu: 0" in rincian, rincian
     assert "padahal dilarang" in rincian and "padahal boleh" in rincian, rincian
     assert pg.inner_text("#judul-hasil") == "Dipindah ke parkiran"
     shot(pg, "8-hasil-kacau")
-    print("ok: salah dua arah, waktu habis, hasil")
+    print("ok: salah dua arah, potongan waktu, waktu habis, hasil")
+
+    # 4b. potongan yang ngabisin waktu langsung ke hasil
+    pg = halaman()
+    muat(pg, "?detik=3")
+    assert "potong 3 detik" in pg.inner_text("#layar-mulai")
+    pg.click("#mulai")
+    pg.focus("#gelang"); pg.keyboard.press("Enter")  # langsung gelang = pasti ada yang lolos
+    expect(pg.locator("#layar-hasil")).to_be_visible(timeout=6000)
+    assert pg.locator("#stage").get_attribute("data-ke") == "0", "masih ada penonton baru"
+    assert "padahal dilarang" in pg.inner_text("#rincian")
+    print("ok: potongan ngabisin waktu, langsung hasil")
 
     # 5. reduced motion + keyboard doang
     pg = halaman(reduced_motion="reduce")

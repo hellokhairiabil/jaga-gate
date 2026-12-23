@@ -41,6 +41,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pagar { position: absolute; inset: 0 auto 0 64px; width: 7px; background: var(--tinta); }
 .jam { position: absolute; inset: 0 auto 0 0; width: 64px; display: grid; place-items: center; font-size: 30px; background: var(--kertas); font-variant-numeric: tabular-nums; }
 .mepet .jam { background: var(--krat); color: #fff; }
+#denda { position: absolute; top: 6px; bottom: 6px; left: 78px; margin: 0; display: grid; place-items: center; padding: 0 10px; border-radius: 8px; background: var(--krat); color: #fff; font: 400 20px Lilita, system-ui, sans-serif; animation: muncul .22s cubic-bezier(.2,1.4,.4,1); }
+#denda:empty { display: none; }
 
 .depan { position: relative; min-height: 0; }
 #orang { position: absolute; bottom: 0; left: 0; height: min(100%, 190px); aspect-ratio: 260 / 180; transition: transform .32s cubic-bezier(.2,.9,.3,1.15); }

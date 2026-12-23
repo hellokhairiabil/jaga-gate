@@ -153,3 +153,28 @@ test('judul hasil ikut skor', () => {
     beresin(g)
   }
 })
+
+test('salah motong 3 detik sekali per penonton, bersih nggak', () => {
+  const g = baru(11)
+  sitaBenar(g)
+  g.gelang()
+  assert.equal(g.state.sisa, DURASI)
+  g.lanjut()
+  // semua disita terbalik: banyak barang salah, potongannya tetap sekali
+  g.state.p.tas.filter((id) => !g.state.aturan[id]).forEach((id) => g.sita(id))
+  g.gelang()
+  assert.equal(g.state.sisa, DURASI - 3_000)
+})
+
+test('potongan yang ngabisin waktu langsung ke hasil, tanpa penonton atau HT baru', () => {
+  const g = baru(12, { durasi: 10_000 })
+  for (let i = 1; i < TIAP; i++) beresin(g)
+  g.tick(8_000) // sisa 2 detik, penonton berikutnya harusnya kena HT
+  const p = g.state.p
+  g.gelang()
+  assert.equal(g.state.sisa, 0)
+  assert.equal(g.lanjut(), null)
+  assert.equal(g.state.fase, 'hasil')
+  assert.equal(g.state.ubahan.length, 0)
+  assert.equal(g.state.p, p)
+})
